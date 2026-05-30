@@ -1,0 +1,53 @@
+import axios from "axios";
+import { createContext, useEffect, useState } from "react";
+import { data } from "react-router-dom";
+import { toast } from "react-toastify";
+
+export const AppContext = createContext();
+
+export const AppContextProvider = (props) => {
+  const backendUrl = import.meta.env.VITE_BACKEND_URL;
+  // initially user will be logged out
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userData, setUserData] = useState(false);
+
+  const getAuthState = async (req, res) => {
+    try {
+      const { data } = await axios.get(backendUrl + "/api/auth/is-auth");
+      if (data.success) {
+        setIsLoggedIn(true);
+        getUserData();
+      }
+    } catch (error) {
+      toast.error(data.message);
+      console.log(error);
+    }
+  };
+
+  const getUserData = async (req, res) => {
+    try {
+      const { data } = await axios.get(backendUrl + "/api/user/data", {});
+      data.success ? setUserData(data.userData) : toast.error(data.message);
+    } catch (error) {
+      toast.error(data.message);
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    getAuthState();
+  }, []);
+
+  const value = {
+    backendUrl,
+    isLoggedIn,
+    setIsLoggedIn,
+    userData,
+    setUserData,
+    getUserData,
+  };
+
+  return (
+    <AppContext.Provider value={value}>{props.children}</AppContext.Provider>
+  );
+};
